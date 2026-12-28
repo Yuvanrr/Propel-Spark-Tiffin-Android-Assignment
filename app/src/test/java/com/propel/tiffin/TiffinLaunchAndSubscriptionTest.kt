@@ -1,51 +1,84 @@
 package com.propel.tiffin
 
 import com.propel.tiffin.data.UserPreferences
+import com.propel.tiffin.ui.PaywallSource
+import com.propel.tiffin.ui.Screen
+import com.propel.tiffin.ui.TiffinLaunchPolicy
 import com.propel.tiffin.ui.screens.formatDateAndLocalTime
-import org.junit.Assert.*
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.util.*
+import java.util.Locale
+import java.util.TimeZone
 
 class TiffinLaunchAndSubscriptionTest {
 
     @Test
-    fun testTwentyFourHoursTimestampCalculation() {
+    fun twentyFourHoursConstantMatchesExactMilliseconds() {
         val purchaseTimeMillis = 1700000000000L
         val expectedNextPlanStartTimeMillis = purchaseTimeMillis + 86_400_000L
 
+        assertEquals(86_400_000L, UserPreferences.TWENTY_FOUR_HOURS_MILLIS)
         assertEquals(
-            "Exactly 86400000 ms (24 hours) must separate purchase and plan start",
-            86_400_000L,
-            UserPreferences.TWENTY_FOUR_HOURS_MILLIS
-        )
-        assertEquals(
-            "Next plan start time must be purchase time + 24 hours",
             expectedNextPlanStartTimeMillis,
             purchaseTimeMillis + UserPreferences.TWENTY_FOUR_HOURS_MILLIS
         )
     }
 
     @Test
-    fun testDateFormattingWithKnownTimestampAndTimezone() {
-        // Known timestamp: Nov 14, 2023 22:13:20 UTC
-        val timestamp = 1700000000000L
+    fun dateFormattingMatchesExactExpectedStringInFixedTimezones() {
+        // 1700000000000 ms == Tuesday, November 14, 2023 at 10:13:20 PM UTC
+        val purchaseTimeMillis = 1700000000000L
+        val nextStartMillis = purchaseTimeMillis + UserPreferences.TWENTY_FOUR_HOURS_MILLIS
 
-        val formattedText = formatDateAndLocalTime(timestamp)
-        assertNotNull("Formatted date text must not be null", formattedText)
-        assertTrue("Formatted date text must contain a year", formattedText.contains("2023"))
+        val utcFormatted = formatDateAndLocalTime(
+            timestampMillis = purchaseTimeMillis,
+            timeZone = TimeZone.getTimeZone("UTC"),
+            locale = Locale.US
+        )
+        assertEquals("Tuesday, November 14, 2023 at 10:13 PM", utcFormatted)
+
+        val utcNextFormatted = formatDateAndLocalTime(
+            timestampMillis = nextStartMillis,
+            timeZone = TimeZone.getTimeZone("UTC"),
+            locale = Locale.US
+        )
+        assertEquals("Wednesday, November 15, 2023 at 10:13 PM", utcNextFormatted)
+
+        val istFormatted = formatDateAndLocalTime(
+            timestampMillis = purchaseTimeMillis,
+            timeZone = TimeZone.getTimeZone("Asia/Kolkata"),
+            locale = Locale.US
+        )
+        assertEquals("Wednesday, November 15, 2023 at 3:43 AM", istFormatted)
     }
 
     @Test
-    fun testLaunchCounterRuleEvaluation() {
-        // Test launch count auto paywall rule logic
-        fun shouldAutoShowPaywall(launchCount: Int, isPaid: Boolean): Boolean {
-            return launchCount == 3 && !isPaid
-        }
+    fun launchPolicyAutoShowsPaywallOnlyOnThirdFreshUnpaidLaunch() {
+        assertFalse(TiffinLaunchPolicy.shouldAutoShowPaywall(launchCount = 1, isPaid = false))
+        assertFalse(TiffinLaunchPolicy.shouldAutoShowPaywall(launchCount = 2, isPaid = false))
+        assertTrue(TiffinLaunchPolicy.shouldAutoShowPaywall(launchCount = 3, isPaid = false))
+        assertFalse(TiffinLaunchPolicy.shouldAutoShowPaywall(launchCount = 4, isPaid = false))
+        assertFalse(TiffinLaunchPolicy.shouldAutoShowPaywall(launchCount = 3, isPaid = true))
+        assertFalse(TiffinLaunchPolicy.shouldAutoShowPaywall(launchCount = 4, isPaid = true))
+    }
 
-        assertFalse("1st launch should not show paywall automatically", shouldAutoShowPaywall(1, isPaid = false))
-        assertFalse("2nd launch should not show paywall automatically", shouldAutoShowPaywall(2, isPaid = false))
-        assertTrue("3rd launch for unpaid user MUST show paywall automatically", shouldAutoShowPaywall(3, isPaid = false))
-        assertFalse("4th launch should not show paywall automatically", shouldAutoShowPaywall(4, isPaid = false))
-        assertFalse("3rd launch for paid user MUST NOT show paywall automatically", shouldAutoShowPaywall(3, isPaid = true))
+    @Test
+    fun restoreReconciliationPreventsStalePaywallForPaidUsersAndSanitizesBlankDetail() {
+        val listPaywall = Screen.Paywall(returnScreen = Screen.List, source = PaywallSource.AUTO_THIRD_LAUNCH)
+        val detailPaywall = Screen.Paywall(returnScreen = Screen.Detail("k1"), source = PaywallSource.SUBSCRIBE_TAP)
+        val blankDetailPaywall = Screen.Paywall(returnScreen = Screen.Detail(""), source = PaywallSource.SUBSCRIBE_TAP)
+
+        assertEquals(Screen.List, TiffinLaunchPolicy.reconcileRestoredScreen(listPaywall, isPaid = true))
+        assertEquals(Screen.Detail("k1"), TiffinLaunchPolicy.reconcileRestoredScreen(detailPaywall, isPaid = true))
+        assertEquals(Screen.List, TiffinLaunchPolicy.reconcileRestoredScreen(blankDetailPaywall, isPaid = true))
+
+        assertEquals(listPaywall, TiffinLaunchPolicy.reconcileRestoredScreen(listPaywall, isPaid = false))
+        assertEquals(
+            Screen.Paywall(returnScreen = Screen.List, source = PaywallSource.SUBSCRIBE_TAP),
+            TiffinLaunchPolicy.reconcileRestoredScreen(blankDetailPaywall, isPaid = false)
+        )
+        assertEquals(Screen.List, TiffinLaunchPolicy.reconcileRestoredScreen(Screen.Detail(""), isPaid = false))
     }
 }

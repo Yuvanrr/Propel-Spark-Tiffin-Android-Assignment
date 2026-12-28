@@ -6,10 +6,11 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.propel.tiffin.analytics.Analytics
 import com.propel.tiffin.data.Kitchen
-import com.propel.tiffin.data.KitchenRepository
+import com.propel.tiffin.data.KitchenDataSource
 import com.propel.tiffin.data.KitchenResult
 import com.propel.tiffin.data.SubscriptionState
 import com.propel.tiffin.data.UserPreferences
+import com.propel.tiffin.data.UserPreferencesStore
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -17,8 +18,8 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 class TiffinViewModel(
-    private val repository: KitchenRepository,
-    private val userPreferences: UserPreferences,
+    private val repository: KitchenDataSource,
+    private val userPreferences: UserPreferencesStore,
     private val analytics: Analytics,
     private val savedStateHandle: SavedStateHandle
 ) : ViewModel() {
@@ -27,9 +28,9 @@ class TiffinViewModel(
     val uiState: StateFlow<TiffinUiState> = _uiState.asStateFlow()
 
     private var launchCheckedForThisActivityInstance = false
+    private var listViewLoggedForCurrentVisit = false
 
     init {
-        refreshSubscriptionState()
         loadKitchens()
     }
 
@@ -39,30 +40,37 @@ class TiffinViewModel(
         val paywallSourceStr = savedStateHandle.get<String>(KEY_PAYWALL_SOURCE)
         val returnScreenType = savedStateHandle.get<String>(KEY_PAYWALL_RETURN_TYPE) ?: SCREEN_TYPE_LIST
 
-        val returnScreen = if (returnScreenType == SCREEN_TYPE_DETAIL && selectedId != null) {
+        val rawReturnScreen = if (returnScreenType == SCREEN_TYPE_DETAIL && !selectedId.isNullOrBlank()) {
             Screen.Detail(selectedId)
         } else {
             Screen.List
         }
 
-        val screen = when (screenType) {
-            SCREEN_TYPE_DETAIL -> if (selectedId != null) Screen.Detail(selectedId) else Screen.List
+        val rawScreen = when (screenType) {
+            SCREEN_TYPE_DETAIL -> {
+                if (!selectedId.isNullOrBlank()) Screen.Detail(selectedId) else Screen.List
+            }
             SCREEN_TYPE_PAYWALL -> {
                 val source = if (paywallSourceStr == PaywallSource.AUTO_THIRD_LAUNCH.name) {
                     PaywallSource.AUTO_THIRD_LAUNCH
                 } else {
                     PaywallSource.SUBSCRIBE_TAP
                 }
-                Screen.Paywall(returnScreen = returnScreen, source = source)
+                Screen.Paywall(returnScreen = rawReturnScreen, source = source)
             }
             else -> Screen.List
         }
 
         val subState = userPreferences.getSubscriptionState()
         val launches = userPreferences.getLaunchCount()
+        val reconciledScreen = TiffinLaunchPolicy.reconcileRestoredScreen(rawScreen, subState.isPaid)
+
+        if (reconciledScreen != rawScreen) {
+            persistScreenToSavedState(reconciledScreen)
+        }
 
         return TiffinUiState(
-            currentScreen = screen,
+            currentScreen = reconciledScreen,
             subscriptionState = subState,
             launchCount = launches
         )
@@ -73,18 +81,21 @@ class TiffinViewModel(
         launchCheckedForThisActivityInstance = true
 
         viewModelScope.launch {
-            val newCount = userPreferences.incrementLaunchCount()
+            val newCount = try {
+                userPreferences.incrementLaunchCount()
+            } catch (_: Exception) {
+                null
+            }
             val subState = userPreferences.getSubscriptionState()
 
             _uiState.update { currentState ->
                 currentState.copy(
-                    launchCount = newCount,
+                    launchCount = newCount ?: currentState.launchCount,
                     subscriptionState = subState
                 )
             }
 
-            // Third launch auto-paywall rule for unpaid users
-            if (newCount == 3 && !subState.isPaid) {
+            if (newCount != null && TiffinLaunchPolicy.shouldAutoShowPaywall(newCount, subState.isPaid)) {
                 if (_uiState.value.currentScreen is Screen.List) {
                     navigateToPaywall(
                         returnScreen = Screen.List,
@@ -92,28 +103,32 @@ class TiffinViewModel(
                     )
                 }
             } else if (_uiState.value.currentScreen is Screen.List) {
-                analytics.logEvent(Analytics.EVENT_KITCHEN_LIST_VIEWED)
+                logListViewIfNeeded()
             }
+        }
+    }
+
+    fun onInitialScreenEntered() {
+        if (launchCheckedForThisActivityInstance) return
+        launchCheckedForThisActivityInstance = true
+
+        if (_uiState.value.currentScreen is Screen.List) {
+            logListViewIfNeeded()
         }
     }
 
     fun loadKitchens() {
         viewModelScope.launch {
             _uiState.update { it.copy(kitchensUiState = KitchensUiState.Loading) }
-            when (val result = repository.loadKitchens()) {
+            val nextState = when (val result = repository.loadKitchens()) {
                 is KitchenResult.Success -> {
-                    _uiState.update { it.copy(kitchensUiState = KitchensUiState.Success(result.kitchens)) }
-                    if (_uiState.value.currentScreen is Screen.List) {
-                        analytics.logEvent(Analytics.EVENT_KITCHEN_LIST_VIEWED)
-                    }
+                    if (result.kitchens.isEmpty()) KitchensUiState.Empty else KitchensUiState.Success(result.kitchens)
                 }
-                is KitchenResult.Error -> {
-                    _uiState.update { it.copy(kitchensUiState = KitchensUiState.Error(result.message)) }
-                }
-                is KitchenResult.Loading -> {
-                    _uiState.update { it.copy(kitchensUiState = KitchensUiState.Loading) }
-                }
+                is KitchenResult.Empty -> KitchensUiState.Empty
+                is KitchenResult.Error -> KitchensUiState.Error(result.message)
+                is KitchenResult.Loading -> KitchensUiState.Loading
             }
+            _uiState.update { it.copy(kitchensUiState = nextState) }
         }
     }
 
@@ -122,9 +137,10 @@ class TiffinViewModel(
     }
 
     fun selectKitchen(kitchen: Kitchen) {
+        if (kitchen.id.isBlank()) return
         val detailScreen = Screen.Detail(kitchen.id)
-        savedStateHandle[KEY_SCREEN_TYPE] = SCREEN_TYPE_DETAIL
-        savedStateHandle[KEY_SELECTED_KITCHEN_ID] = kitchen.id
+        listViewLoggedForCurrentVisit = false
+        persistScreenToSavedState(detailScreen)
 
         _uiState.update { it.copy(currentScreen = detailScreen) }
         analytics.logEvent(
@@ -136,24 +152,35 @@ class TiffinViewModel(
         )
     }
 
-    fun onSubscribeTappedFromDetail(kitchenId: String) {
-        val subState = _uiState.value.subscriptionState
-        if (subState.isPaid) return
-
+    fun openPaywallFromList() {
+        if (_uiState.value.subscriptionState.isPaid) return
         navigateToPaywall(
-            returnScreen = Screen.Detail(kitchenId),
+            returnScreen = Screen.List,
             source = PaywallSource.SUBSCRIBE_TAP
         )
     }
 
-    private fun navigateToPaywall(returnScreen: Screen, source: PaywallSource) {
-        val paywallScreen = Screen.Paywall(returnScreen = returnScreen, source = source)
-        savedStateHandle[KEY_SCREEN_TYPE] = SCREEN_TYPE_PAYWALL
-        savedStateHandle[KEY_PAYWALL_SOURCE] = source.name
-        val returnType = if (returnScreen is Screen.Detail) SCREEN_TYPE_DETAIL else SCREEN_TYPE_LIST
-        savedStateHandle[KEY_PAYWALL_RETURN_TYPE] = returnType
+    fun onSubscribeTappedFromDetail(kitchenId: String) {
+        if (_uiState.value.subscriptionState.isPaid) return
+        val returnScreen = if (kitchenId.isNotBlank()) Screen.Detail(kitchenId) else Screen.List
+        navigateToPaywall(
+            returnScreen = returnScreen,
+            source = PaywallSource.SUBSCRIBE_TAP
+        )
+    }
 
-        _uiState.update { it.copy(currentScreen = paywallScreen) }
+    fun openPaywall(returnScreen: Screen, source: PaywallSource = PaywallSource.SUBSCRIBE_TAP) {
+        navigateToPaywall(returnScreen, source)
+    }
+
+    private fun navigateToPaywall(returnScreen: Screen, source: PaywallSource) {
+        if (_uiState.value.subscriptionState.isPaid) return
+        val safeReturnScreen = TiffinLaunchPolicy.sanitizeReturnScreen(returnScreen)
+        val paywallScreen = Screen.Paywall(returnScreen = safeReturnScreen, source = source)
+        listViewLoggedForCurrentVisit = false
+        persistScreenToSavedState(paywallScreen)
+
+        _uiState.update { it.copy(currentScreen = paywallScreen, purchaseErrorMessage = null) }
         analytics.logEvent(
             Analytics.EVENT_PAYWALL_VIEWED,
             mapOf(Analytics.PARAM_PAYWALL_SOURCE to source.name.lowercase())
@@ -163,22 +190,33 @@ class TiffinViewModel(
     fun dismissPaywall() {
         val current = _uiState.value.currentScreen
         if (current is Screen.Paywall) {
-            val returnScreen = current.returnScreen
-            setScreen(returnScreen)
+            setScreen(TiffinLaunchPolicy.sanitizeReturnScreen(current.returnScreen))
         } else {
             setScreen(Screen.List)
         }
     }
 
     fun simulatePurchase(currentTimeMillis: Long = System.currentTimeMillis()) {
+        val current = _uiState.value
+        if (current.isPurchasing || current.subscriptionState.isPaid) {
+            return
+        }
+
+        // Set in-progress flag synchronously so rapid duplicate calls cannot start a second write.
+        _uiState.update { it.copy(isPurchasing = true, purchaseErrorMessage = null) }
+        val purchaseTime = currentTimeMillis
+
         viewModelScope.launch {
-            _uiState.update { it.copy(isPurchasing = true, purchaseErrorMessage = null) }
-            val success = userPreferences.saveSubscriptionPurchase(currentTimeMillis)
+            val success = try {
+                userPreferences.saveSubscriptionPurchase(purchaseTime)
+            } catch (_: Exception) {
+                false
+            }
             if (success) {
                 val newSubState = SubscriptionState(
                     isPaid = true,
-                    purchaseTimeMillis = currentTimeMillis,
-                    nextPlanStartTimeMillis = currentTimeMillis + UserPreferences.TWENTY_FOUR_HOURS_MILLIS
+                    purchaseTimeMillis = purchaseTime,
+                    nextPlanStartTimeMillis = purchaseTime + UserPreferences.TWENTY_FOUR_HOURS_MILLIS
                 )
                 _uiState.update {
                     it.copy(
@@ -192,7 +230,7 @@ class TiffinViewModel(
                     Analytics.EVENT_SUBSCRIPTION_PURCHASED,
                     mapOf(
                         Analytics.PARAM_AMOUNT to 1.0,
-                        Analytics.PARAM_PURCHASE_TIME to currentTimeMillis
+                        Analytics.PARAM_PURCHASE_TIME to purchaseTime
                     )
                 )
 
@@ -201,7 +239,7 @@ class TiffinViewModel(
                 _uiState.update {
                     it.copy(
                         isPurchasing = false,
-                        purchaseErrorMessage = "Failed to record purchase. Please try again."
+                        purchaseErrorMessage = "Failed to save simulated purchase. Please try again."
                     )
                 }
             }
@@ -209,8 +247,7 @@ class TiffinViewModel(
     }
 
     fun navigateBack() {
-        val current = _uiState.value.currentScreen
-        when (current) {
+        when (_uiState.value.currentScreen) {
             is Screen.Detail -> setScreen(Screen.List)
             is Screen.Paywall -> dismissPaywall()
             is Screen.List -> { /* Already at root */ }
@@ -220,15 +257,18 @@ class TiffinViewModel(
     private fun setScreen(screen: Screen) {
         when (screen) {
             is Screen.List -> {
-                savedStateHandle[KEY_SCREEN_TYPE] = SCREEN_TYPE_LIST
-                savedStateHandle.remove<String>(KEY_SELECTED_KITCHEN_ID)
-                _uiState.update { it.copy(currentScreen = Screen.List) }
-                analytics.logEvent(Analytics.EVENT_KITCHEN_LIST_VIEWED)
+                persistScreenToSavedState(Screen.List)
+                _uiState.update { it.copy(currentScreen = Screen.List, purchaseErrorMessage = null) }
+                logListViewIfNeeded()
             }
             is Screen.Detail -> {
-                savedStateHandle[KEY_SCREEN_TYPE] = SCREEN_TYPE_DETAIL
-                savedStateHandle[KEY_SELECTED_KITCHEN_ID] = screen.kitchenId
-                _uiState.update { it.copy(currentScreen = screen) }
+                if (screen.kitchenId.isBlank()) {
+                    setScreen(Screen.List)
+                    return
+                }
+                listViewLoggedForCurrentVisit = false
+                persistScreenToSavedState(screen)
+                _uiState.update { it.copy(currentScreen = screen, purchaseErrorMessage = null) }
             }
             is Screen.Paywall -> {
                 navigateToPaywall(screen.returnScreen, screen.source)
@@ -236,26 +276,58 @@ class TiffinViewModel(
         }
     }
 
-    private fun refreshSubscriptionState() {
-        val subState = userPreferences.getSubscriptionState()
-        val launches = userPreferences.getLaunchCount()
-        _uiState.update { it.copy(subscriptionState = subState, launchCount = launches) }
+    private fun logListViewIfNeeded() {
+        if (!listViewLoggedForCurrentVisit && _uiState.value.currentScreen is Screen.List) {
+            listViewLoggedForCurrentVisit = true
+            analytics.logEvent(Analytics.EVENT_KITCHEN_LIST_VIEWED)
+        }
+    }
+
+    private fun persistScreenToSavedState(screen: Screen) {
+        when (screen) {
+            is Screen.List -> {
+                savedStateHandle[KEY_SCREEN_TYPE] = SCREEN_TYPE_LIST
+                savedStateHandle.remove<String>(KEY_SELECTED_KITCHEN_ID)
+                savedStateHandle.remove<String>(KEY_PAYWALL_SOURCE)
+                savedStateHandle.remove<String>(KEY_PAYWALL_RETURN_TYPE)
+            }
+            is Screen.Detail -> {
+                savedStateHandle[KEY_SCREEN_TYPE] = SCREEN_TYPE_DETAIL
+                savedStateHandle[KEY_SELECTED_KITCHEN_ID] = screen.kitchenId
+                savedStateHandle.remove<String>(KEY_PAYWALL_SOURCE)
+                savedStateHandle.remove<String>(KEY_PAYWALL_RETURN_TYPE)
+            }
+            is Screen.Paywall -> {
+                savedStateHandle[KEY_SCREEN_TYPE] = SCREEN_TYPE_PAYWALL
+                savedStateHandle[KEY_PAYWALL_SOURCE] = screen.source.name
+                when (val returnScreen = screen.returnScreen) {
+                    is Screen.Detail -> {
+                        savedStateHandle[KEY_PAYWALL_RETURN_TYPE] = SCREEN_TYPE_DETAIL
+                        savedStateHandle[KEY_SELECTED_KITCHEN_ID] = returnScreen.kitchenId
+                    }
+                    else -> {
+                        savedStateHandle[KEY_PAYWALL_RETURN_TYPE] = SCREEN_TYPE_LIST
+                        savedStateHandle.remove<String>(KEY_SELECTED_KITCHEN_ID)
+                    }
+                }
+            }
+        }
     }
 
     companion object {
-        private const val KEY_SCREEN_TYPE = "current_screen_type"
-        private const val KEY_SELECTED_KITCHEN_ID = "selected_kitchen_id"
-        private const val KEY_PAYWALL_SOURCE = "paywall_source"
-        private const val KEY_PAYWALL_RETURN_TYPE = "paywall_return_type"
+        const val KEY_SCREEN_TYPE = "current_screen_type"
+        const val KEY_SELECTED_KITCHEN_ID = "selected_kitchen_id"
+        const val KEY_PAYWALL_SOURCE = "paywall_source"
+        const val KEY_PAYWALL_RETURN_TYPE = "paywall_return_type"
 
-        private const val SCREEN_TYPE_LIST = "LIST"
-        private const val SCREEN_TYPE_DETAIL = "DETAIL"
-        private const val SCREEN_TYPE_PAYWALL = "PAYWALL"
+        const val SCREEN_TYPE_LIST = "LIST"
+        const val SCREEN_TYPE_DETAIL = "DETAIL"
+        const val SCREEN_TYPE_PAYWALL = "PAYWALL"
     }
 
     class Factory(
-        private val repository: KitchenRepository,
-        private val userPreferences: UserPreferences,
+        private val repository: KitchenDataSource,
+        private val userPreferences: UserPreferencesStore,
         private val analytics: Analytics,
         private val savedStateHandle: SavedStateHandle
     ) : ViewModelProvider.Factory {

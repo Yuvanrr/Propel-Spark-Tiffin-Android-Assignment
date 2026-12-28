@@ -5,36 +5,44 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
-import org.json.JSONException
 import org.json.JSONObject
+
+interface KitchenDataSource {
+    suspend fun loadKitchens(): KitchenResult
+}
 
 class KitchenRepository(
     private val context: Context? = null,
-    private val dispatcher: CoroutineDispatcher = Dispatchers.IO
-) {
+    private val dispatcher: CoroutineDispatcher = Dispatchers.IO,
+    private val jsonProvider: (() -> String)? = null
+) : KitchenDataSource {
 
-    suspend fun loadKitchens(): KitchenResult = withContext(dispatcher) {
+    override suspend fun loadKitchens(): KitchenResult = withContext(dispatcher) {
         try {
-            val ctx = context ?: return@withContext KitchenResult.Error("Context unavailable")
-            val jsonString = ctx.assets.open("kitchens.json").bufferedReader().use { it.readText() }
+            val jsonString = when {
+                jsonProvider != null -> jsonProvider.invoke()
+                context != null -> context.assets.open("kitchens.json").bufferedReader().use { it.readText() }
+                else -> return@withContext KitchenResult.Error("Context unavailable")
+            }
             val kitchens = parseAndValidateJson(jsonString)
 
             if (kitchens.isEmpty()) {
-                KitchenResult.Error("No kitchens available in the catalog.")
+                KitchenResult.Empty
             } else {
                 KitchenResult.Success(kitchens)
             }
         } catch (e: Exception) {
-            KitchenResult.Error("Failed to load kitchens: ${e.localizedMessage}", e)
+            KitchenResult.Error("Failed to load kitchens: ${e.localizedMessage ?: e.message ?: "Unknown error"}", e)
         }
     }
 
+    /**
+     * Parses and validates a JSON array of kitchens.
+     * - Returns an empty list for a syntactically valid empty array ("[]").
+     * - Throws for malformed JSON, invalid kitchen records, or duplicate kitchen IDs.
+     */
     fun parseAndValidateJson(jsonString: String): List<Kitchen> {
         val jsonArray = JSONArray(jsonString)
-        if (jsonArray.length() != 12) {
-            throw IllegalArgumentException("Expected exactly 12 kitchens, but found ${jsonArray.length()}")
-        }
-
         val list = mutableListOf<Kitchen>()
         val seenIds = mutableSetOf<String>()
 

@@ -12,10 +12,17 @@ data class SubscriptionState(
     val nextPlanStartTimeMillis: Long
 )
 
+interface UserPreferencesStore {
+    suspend fun incrementLaunchCount(): Int
+    fun getLaunchCount(): Int
+    fun getSubscriptionState(): SubscriptionState
+    suspend fun saveSubscriptionPurchase(timestampMillis: Long): Boolean
+}
+
 class UserPreferences(
     context: Context,
     private val dispatcher: CoroutineDispatcher = Dispatchers.IO
-) {
+) : UserPreferencesStore {
     private val prefs: SharedPreferences = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
     companion object {
@@ -28,10 +35,10 @@ class UserPreferences(
     }
 
     /**
-     * Increments fresh launcher launch count atomically.
-     * Returns the new launch count after persistence.
+     * Increments fresh launcher launch count synchronously on the I/O dispatcher.
+     * Returns the new launch count after durable disk commit.
      */
-    suspend fun incrementLaunchCount(): Int = withContext(dispatcher) {
+    override suspend fun incrementLaunchCount(): Int = withContext(dispatcher) {
         val current = prefs.getInt(KEY_LAUNCH_COUNT, 0)
         val newCount = current + 1
         val success = prefs.edit().putInt(KEY_LAUNCH_COUNT, newCount).commit()
@@ -41,11 +48,11 @@ class UserPreferences(
         newCount
     }
 
-    fun getLaunchCount(): Int {
+    override fun getLaunchCount(): Int {
         return prefs.getInt(KEY_LAUNCH_COUNT, 0)
     }
 
-    fun getSubscriptionState(): SubscriptionState {
+    override fun getSubscriptionState(): SubscriptionState {
         val isPaid = prefs.getBoolean(KEY_IS_PAID, false)
         val purchaseTimeMillis = prefs.getLong(KEY_PURCHASE_TIME_MILLIS, 0L)
         val nextPlanStartTimeMillis = prefs.getLong(KEY_NEXT_PLAN_START_TIME_MILLIS, 0L)
@@ -57,17 +64,16 @@ class UserPreferences(
     }
 
     /**
-     * Persists subscription purchase durably off main thread.
-     * Returns true if successful.
+     * Persists simulated subscription entitlement durably off the main thread.
+     * Returns true if commit succeeded.
      */
-    suspend fun saveSubscriptionPurchase(timestampMillis: Long): Boolean = withContext(dispatcher) {
+    override suspend fun saveSubscriptionPurchase(timestampMillis: Long): Boolean = withContext(dispatcher) {
         val nextPlanStartTime = timestampMillis + TWENTY_FOUR_HOURS_MILLIS
-        val success = prefs.edit()
+        prefs.edit()
             .putBoolean(KEY_IS_PAID, true)
             .putLong(KEY_PURCHASE_TIME_MILLIS, timestampMillis)
             .putLong(KEY_NEXT_PLAN_START_TIME_MILLIS, nextPlanStartTime)
             .commit()
-        success
     }
 
     suspend fun clearDataForTesting(): Boolean = withContext(dispatcher) {

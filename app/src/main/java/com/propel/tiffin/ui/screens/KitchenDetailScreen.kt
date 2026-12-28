@@ -84,18 +84,32 @@ fun KitchenDetailScreen(
                         .padding(16.dp)
                 ) {
                     if (isPaid) {
-                        Button(
-                            onClick = { /* Already subscribed */ },
-                            enabled = false,
+                        Column(
                             modifier = Modifier.fillMaxWidth(),
-                            colors = ButtonDefaults.buttonColors(
-                                disabledContainerColor = VegGreen,
-                                disabledContentColor = Color.White
-                            )
+                            verticalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
-                            Icon(Icons.Default.CheckCircle, contentDescription = null)
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text("Subscribed — Full Menu & Slots Unlocked")
+                            if (uiState.subscriptionState.purchaseTimeMillis > 0L) {
+                                val purchaseDate = formatDateAndLocalTime(uiState.subscriptionState.purchaseTimeMillis)
+                                val nextStartDate = formatDateAndLocalTime(uiState.subscriptionState.nextPlanStartTimeMillis)
+                                Text(
+                                    text = "Simulated ₹1 trial started $purchaseDate. ₹249/month activates on $nextStartDate (no money charged).",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                            Button(
+                                onClick = { /* Already subscribed */ },
+                                enabled = false,
+                                modifier = Modifier.fillMaxWidth(),
+                                colors = ButtonDefaults.buttonColors(
+                                    disabledContainerColor = VegGreen,
+                                    disabledContentColor = Color.White
+                                )
+                            ) {
+                                Icon(Icons.Default.CheckCircle, contentDescription = null)
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text("Subscribed — Full Menu & Slots Unlocked")
+                            }
                         }
                     } else {
                         Button(

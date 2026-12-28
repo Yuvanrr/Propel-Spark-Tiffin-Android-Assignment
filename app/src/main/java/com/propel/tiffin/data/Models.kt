@@ -36,6 +36,7 @@ data class Kitchen(
 
 sealed interface KitchenResult {
     object Loading : KitchenResult
+    object Empty : KitchenResult
     data class Success(val kitchens: List<Kitchen>) : KitchenResult
     data class Error(val message: String, val throwable: Throwable? = null) : KitchenResult
 }

@@ -50,8 +50,12 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
 
         // Register fresh launcher launch if and only if savedInstanceState is null and Intent is LAUNCHER
-        if (savedInstanceState == null && isLauncherIntent(intent)) {
-            viewModel.handleFreshLauncherLaunch()
+        if (savedInstanceState == null) {
+            if (isLauncherIntent(intent)) {
+                viewModel.handleFreshLauncherLaunch()
+            } else {
+                viewModel.onInitialScreenEntered()
+            }
         }
 
         setContent {
@@ -73,7 +77,7 @@ class MainActivity : ComponentActivity() {
                                 viewModel.retryLoadKitchens()
                             },
                             onOpenPaywallClick = {
-                                viewModel.onSubscribeTappedFromDetail("")
+                                viewModel.openPaywallFromList()
                             }
                         )
                     }

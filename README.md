@@ -1,129 +1,131 @@
 # Tiffin — Offline-First Home Kitchens & Weekly Subscription App
 
-## What I cut and why
-
-In accordance with the 150-minute development assessment window and product specification, scope boundaries were cut deliberately to prioritize shipping a solid, stable core application:
-
-1. **Live Payment Gateway & Production Billing**:
-   - **Cut**: Integration of real payment SDKs (e.g., Razorpay, Stripe, Google Play Billing).
-   - **Why**: The assignment requires a simulated ₹1 trial purchase to demonstrate state persistence and UI logic without actual financial transactions. Selecting a real processor would require classifying the SKU under Google’s Payments policy (distinguishing physical food delivery from digital features).
-2. **Remote Backend & Network APIs**:
-   - **Cut**: HTTP REST endpoints and network-level error handling.
-   - **Why**: Hard requirements specify an offline-first app using a local JSON asset. This eliminates network latency, external API dependency risks, and the need for Internet permissions.
-3. **Interactive Slot Booking & Order Lifecycle**:
-   - **Cut**: Real-time slot reservation, cart management, and order status tracking.
-   - **Why**: Delivery windows are implemented as static sample data to showcase premium value. Full transactional logic was omitted to avoid feature creep beyond the core brief.
-4. **GPS & Map Services**:
-   - **Cut**: Location permissions and distance-based sorting.
-   - **Why**: The catalog contains a curated set of 12 sample kitchens. Location APIs would add runtime friction and hardware dependency without altering the assessment's logic goals.
-5. **Remote Image Loading**:
-   - **Cut**: Network image libraries (Glide/Coil) and external hosting.
-   - **Why**: Using local Material 3 iconography and color-coded badges ensures 100% offline reliability and instant rendering.
+Single-module Kotlin / Jetpack Compose Android app built for the Propel Spark Android Developer Intern take-home assignment.
 
 ---
 
-## Project Overview
+## What I Cut and Why
 
-**Tiffin** is a Jetpack Compose Android application for discovering local home kitchens and managing weekly meal subscriptions.
+To stay within the assignment scope and keep the offline app reliable:
 
-### Key Features
-- **12 Kitchen Catalog**: Realistic sample data including cuisine, INR pricing, Veg/Non-Veg status, and 0-5 star ratings.
+1. **Live Payment Gateway & Play Billing**: Cut real payment SDKs (Razorpay, Stripe, Google Play Billing). The assignment requires a simulated ₹1 trial flow and persisted entitlement state without charging real money.
+2. **Remote Backend & Network APIs**: Cut HTTP endpoints, networking libraries, and `INTERNET` permission. All kitchen catalog data is bundled locally in `app/src/main/assets/kitchens.json`.
+3. **Interactive Booking & Order Lifecycle**: Cut carts, real-time slot reservation, and order tracking. Delivery windows are static **sample values**, not live availability.
+4. **GPS & Map Services**: Cut location permissions and distance sorting for the curated 12-kitchen sample catalog.
+5. **Remote Image Loading**: Cut Glide/Coil and remote hosting in favor of local Material 3 icons and color-coded badges for 100% offline reliability.
+
+> **Sample Data Notice:** Kitchen names, prices, ratings, 7-day menus, and delivery windows in `assets/kitchens.json` are fictional sample data, not verified real businesses or live schedules.
+
+---
+
+## Project Overview & Implemented Features
+
+- **12-Kitchen Offline Catalog**: Fictional sample Indian home kitchens in `app/src/main/assets/kitchens.json` with cuisine, INR price per tiffin, `VEG` / `NON_VEG` food type, 0–5 rating, 7-day menu entries, and sample delivery windows.
 - **Three Core Screens**:
-  1. **Kitchen List**: Features stable item keys, loading indicators, empty states, and an error view with a functional retry mechanism.
-  2. **Kitchen Detail**: Displays kitchen specifics. Unpaid users see locked menu/slot previews; paid subscribers unlock the full 7-day menu and sample delivery windows.
-  3. **Subscription Paywall**: Triggers automatically on the **3rd fresh launcher launch** for unpaid users, or upon tapping **Subscribe**. Displays dynamic pricing terms (₹1 trial, then ₹249/month) with local timezone/date formatting.
-- **Durable Persistence**: All subscription states and launch counts are written to disk (`SharedPreferences`) before UI transitions to ensure data integrity.
-- **State Restoration**: Fully supports configuration changes (rotation) and process death restoration using `SavedStateHandle`.
-- **Analytics**: Implements an `Analytics` interface with `LogcatAnalytics` recording 4 meaningful events: list view, kitchen selection, paywall impression, and purchase completion. (*Note: `kitchen_list_viewed` can currently fire twice on a non-3rd launch—once in `handleFreshLauncherLaunch()` and again when `loadKitchens()` completes.*)
+  1. **Kitchen List** (`KitchenListScreen.kt`): `LazyColumn` with stable `kitchen.id` keys, explicit `Loading`, `Empty`, `Error` (with Retry), and `Success` states, plus a top-bar **Subscribe ₹1** chip (switches to **Premium** when paid).
+  2. **Kitchen Detail** (`KitchenDetailScreen.kt`): Shows header details, Monday free preview + locked card for unpaid users, and full 7-day menu + sample delivery windows (plus persisted simulated trial schedule) for paid users. Both Subscribe buttons return to that exact kitchen detail screen on dismissal.
+  3. **Subscription Paywall** (`PaywallScreen.kt`): Opens automatically on the 3rd fresh launcher launch for unpaid users or on any unpaid Subscribe tap (from List or Detail). Displays a live-refreshed quote while open: `"₹1 is charged now. If you start now, ₹249/month begins on [weekday, date, local time], 24 hours later."` Includes a clear disclaimer that the purchase is simulated and no money is charged.
+- **Explicit Navigation & Return Routes**: `openPaywallFromList()` returns to `Screen.List`; `onSubscribeTappedFromDetail(kitchenId)` validates a non-blank ID and returns to `Screen.Detail(kitchenId)` (blank IDs fall back safely to `Screen.List`).
+- **Durable Persistence (`UserPreferences.kt`)**: Uses `SharedPreferences.Editor.commit()` on `Dispatchers.IO` before updating UI state for both launch count and simulated purchase entitlement (`is_paid`, `purchase_time_millis`, `next_plan_start_time_millis = purchase_time_millis + 86_400_000L`).
+- **Idempotent Simulated Purchase (`TiffinViewModel.kt`)**: Guards synchronously against in-flight purchases and already-paid states, captures one timestamp per accepted tap, prevents duplicate simulated purchase writes/entitlement transitions, and leaves the user unpaid with an error message (without logging `subscription_purchased`) if persistence fails.
+- **State Restoration (`SavedStateHandle`)**: Persists current screen, selected kitchen ID, paywall source, and return destination. On restoration, `TiffinLaunchPolicy.reconcileRestoredScreen()` gives persisted `isPaid` status precedence over a stale saved `Screen.Paywall`, routing paid users back to their valid return screen (or `Screen.List`). *(Note: Runtime visual verification of process-death recreation on a device has not yet been performed.)*
+- **Analytics (`Analytics.kt`)**: Single `Analytics` interface with one `LogcatAnalytics` implementation (tag `TiffinAnalytics`) emitting 4 event types from ViewModel navigation/business paths (not Composable bodies):
+  - `kitchen_list_viewed` (deduplicated to once per actual list-screen visit; never fired by JSON loading)
+  - `kitchen_selected`
+  - `paywall_viewed` (with `paywall_source`)
+  - `subscription_purchased` (with `amount`, `purchase_time`)
 
 ---
 
 ## Architecture & Technology Stack
 
-- **Language**: Kotlin 2.0.21
-- **UI Framework**: Jetpack Compose (Material 3)
-- **Architecture**: MVVM with `StateFlow` and `SavedStateHandle`.
-- **Minimum SDK**: 24 (Android 7.0)
-- **Target / Compile SDK**: 35 (Android 15)
-  - *Note: New Play Store submissions as of late 2026 typically require targeting API 36+; this assignment build targets API 35 to match standard toolchain compatibility.*
-- **Data Source**: Local JSON asset (`assets/kitchens.json`) parsed via `KitchenRepository`.
+- **Language**: Kotlin `2.0.21`
+- **UI**: Jetpack Compose (Material 3, Compose BOM `2024.10.01`)
+- **Architecture**: Single-module MVVM (`StateFlow` + `SavedStateHandle`), with lightweight `KitchenDataSource` and `UserPreferencesStore` interfaces for JVM unit testing.
+- **Gradle Wrapper**: Gradle `8.7` (`gradlew`, `gradlew.bat`, `gradle/wrapper/gradle-wrapper.jar`, `gradle/wrapper/gradle-wrapper.properties`)
+- **Android Gradle Plugin**: `8.6.0` (updated from `8.5.2` for API 35 compatibility)
+- **Build JDK**: JDK `17`
+- **Minimum SDK**: `24` (Android 7.0)
+- **Compile / Target SDK**: `35` (Android 15)
+  - *Note: API 35 is the **assignment build configuration** only, not a claim of Google Play Store submission eligibility. Effective August 31, 2026, new apps and app updates submitted to Google Play must target API 36+; moving to API 36+ should be handled as a separate toolchain migration.*
 
 ---
 
 ## Launch Counting & Subscription Rules
 
-- **Fresh Launcher Launch**: Registered only when `savedInstanceState == null` and the Intent is a primary launcher action (`ACTION_MAIN` / `CATEGORY_LAUNCHER`). This prevents incrementing on ordinary Activity recreations or background process starts.
-- **Auto-Paywall**: Unpaid users are automatically routed to the paywall on their 3rd fresh launch. After dismissal, the auto-prompt is suppressed for subsequent launches.
-- **Idempotency**: Purchase and launch logic is designed to be idempotent, preventing duplicate charges or count inflation during lifecycle transitions.
-- **Known Issue**: Tapping **Subscribe ₹1** from the Kitchen List top bar calls `onSubscribeTappedFromDetail("")`, so dismissing the paywall opened from that chip navigates to `Screen.Detail("")` ("Kitchen details not found.") instead of returning to the list.
+- **Definition of "Fresh Launch"**: `MainActivity.onCreate()` calls `handleFreshLauncherLaunch()` only when `savedInstanceState == null` and the Intent has `ACTION_MAIN` + `CATEGORY_LAUNCHER`. Recomposition, configuration changes (rotation), and process recreation with saved state do **not** increment the counter. Resuming an existing task from Recents or via a launcher tap when Android brings the existing task forward without calling `onCreate()` is **not** counted as a fresh launch.
+- **Auto-Paywall Policy (`TiffinLaunchPolicy.shouldAutoShowPaywall`)**: Opens the paywall automatically only when `launchCount == 3 && !isPaid`. Launches 1, 2, and 4+ go to the Kitchen List; paid users never see the paywall again (auto-triggered or via navigation).
+- **Failure Handling**: If `incrementLaunchCount()` fails to commit, the error is caught without crashing and the UI retains the previous persisted count.
 
 ---
 
 ## Task 2 — Defective Code Review & Correction
 
-### Identified Problems
+### Four Identified Defects
 
-1. **`mutableListOf()` is not observable state**: Calling `items.addAll(...)` does not notify the Compose runtime of a data change. The UI will not recompose, leaving the user looking at a blank screen.
-2. **Unstable `LaunchedEffect` Key**: A new list object is instantiated during every composition. Because this new instance is used as the `LaunchedEffect` key, the effect will restart unnecessarily whenever the parent recomposes.
-3. **Main-Thread Blocking I/O**: `URL.readText()` performs a blocking network request on the main dispatcher. This can freeze the UI thread, causing jank or triggering a `NetworkOnMainThreadException`.
-4. **Hardcoded API Secrets**: The string `sk_live_9f2c41ab` appears to be a live secret key. Hardcoding credentials in client-side code allows them to be extracted from the APK and abused, leading to unauthorized billing.
+1. **`mutableListOf()` is not observable Compose state**: Mutating a plain `MutableList` does not notify the Compose runtime, so the UI will not recompose when items are added.
+2. **Unstable `LaunchedEffect(items)` key**: Creating a new list instance during composition gives the key a new identity on each recomposition, so the effect may cancel and restart whenever recomposition occurs. *(The new list object itself does not independently trigger recomposition or an infinite loop.)*
+3. **Main-thread blocking I/O**: Calling `URL.readText()` inside a default `LaunchedEffect` runs on the main dispatcher unless moved to `Dispatchers.IO`; blocking I/O can freeze the UI thread, trigger an ANR, or throw `NetworkOnMainThreadException`.
+4. **Hardcoded credential-looking secret**: Embedding a string such as `sk_live_9f2c41ab` in client code exposes it in the APK. *(Do not treat it as verified active/valid, and never ship secrets in client binaries.)*
 
-### Corrected Implementation
+### Corrected Pattern (Matching Actual Project APIs)
 
 ```kotlin
-class KitchenViewModel(private val repository: KitchenRepository) : ViewModel() {
-    private val _uiState = MutableStateFlow<KitchensUiState>(KitchensUiState.Loading)
-    val uiState: StateFlow<KitchensUiState> = _uiState.asStateFlow()
+// Uses actual repository/ViewModel/state types from com.propel.tiffin:
+// KitchenDataSource, KitchenResult, KitchensUiState, TiffinViewModel
 
-    init {
-        loadKitchens()
-    }
-
-    fun loadKitchens() {
-        viewModelScope.launch {
-            _uiState.value = KitchensUiState.Loading
-            try {
-                val kitchens = repository.loadKitchensList() // IO-dispatched asset read
-                if (kitchens.isEmpty()) {
-                    _uiState.value = KitchensUiState.Empty
-                } else {
-                    _uiState.value = KitchensUiState.Success(kitchens)
-                }
-            } catch (e: Exception) {
-                _uiState.value = KitchensUiState.Error(e.localizedMessage ?: "Unknown error")
+fun loadKitchens() {
+    viewModelScope.launch {
+        _uiState.update { it.copy(kitchensUiState = KitchensUiState.Loading) }
+        val nextState = when (val result = repository.loadKitchens()) {
+            is KitchenResult.Success -> {
+                if (result.kitchens.isEmpty()) KitchensUiState.Empty
+                else KitchensUiState.Success(result.kitchens)
             }
+            is KitchenResult.Empty -> KitchensUiState.Empty
+            is KitchenResult.Error -> KitchensUiState.Error(result.message)
+            is KitchenResult.Loading -> KitchensUiState.Loading
         }
+        _uiState.update { it.copy(kitchensUiState = nextState) }
     }
 }
 
 @Composable
-fun KitchenListScreen(viewModel: KitchenViewModel) {
-    val state by viewModel.uiState.collectAsStateWithLifecycle()
-
-    when (state) {
+fun KitchenListContent(
+    uiState: TiffinUiState,
+    onKitchenClick: (Kitchen) -> Unit,
+    onRetryClick: () -> Unit
+) {
+    when (val state = uiState.kitchensUiState) {
         is KitchensUiState.Loading -> {
-            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 CircularProgressIndicator()
             }
         }
         is KitchensUiState.Empty -> {
-            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Text("No kitchens available.")
+            Column(
+                modifier = Modifier.fillMaxSize(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
+            ) {
+                Text("No home kitchens available nearby right now.")
+                Button(onClick = onRetryClick) { Text("Refresh Catalog") }
             }
         }
         is KitchensUiState.Error -> {
-            Column(modifier = Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center) {
-                Text(text = (state as KitchensUiState.Error).message)
-                Button(onClick = { viewModel.loadKitchens() }) {
-                    Text("Retry")
-                }
+            Column(
+                modifier = Modifier.fillMaxSize(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
+            ) {
+                Text(state.message, color = MaterialTheme.colorScheme.error)
+                Button(onClick = onRetryClick) { Text("Retry") }
             }
         }
         is KitchensUiState.Success -> {
-            val kitchens = (state as KitchensUiState.Success).kitchens
             LazyColumn {
-                items(items = kitchens, key = { kitchen -> kitchen.id }) { kitchen ->
-                    KitchenRow(kitchen = kitchen)
+                items(items = state.kitchens, key = { it.id }) { kitchen ->
+                    KitchenCard(kitchen = kitchen, onClick = { onKitchenClick(kitchen) })
                 }
             }
         }
@@ -135,66 +137,95 @@ fun KitchenListScreen(viewModel: KitchenViewModel) {
 
 ## Task 3 — Production Release Note
 
-### 1. Manual Testing & Device Matrix
-**Proposed Test Targets**:
-- **Devices**: Pixel 9 (API 35), Samsung A54 (API 34), and a legacy device (API 24).
+### 1. Proposed Manual Device Matrix (Test Plan)
+- **Proposed Targets**: Pixel 9 (API 35), Samsung A54 (API 34), and an API 24 device/emulator.
 - **Critical Flows**:
-  - Verify auto-paywall appears exactly on the 3rd fresh launch (clearing data between attempts).
-  - Confirm ₹1 purchase persists after force-stopping and reopening the app.
-  - Test screen rotation during the "Processing..." state of the simulated purchase.
+  - Verify fresh launches 1, 2, 3 (auto-paywall), and 4 (no repeat auto-paywall).
+  - Verify List **Subscribe ₹1** chip dismissal returns to List, and Detail Subscribe dismissal returns to the same Detail.
+  - Verify simulated ₹1 purchase persists across force-stop/reopen and displays the exact named date/time 24 hours later.
+  - Verify rotation on all three screens and process recreation while paid.
+  - Verify Loading, Empty, Error + Retry UI states.
 
-### 2. Likeliest Production Failure & Detection
-- **Risk**: Corruption or absence of the `kitchens.json` asset leading to a permanent error state.
-- **Detection**: Proactive detection would require integrating a **Crash Reporting Service** (e.g., Firebase Crashlytics). We would track "Non-Fatal" exceptions triggered during JSON parsing to identify malformed assets before they impact the broader user base.
+### 2. Tests Actually Performed
+- See **Verification & Test Results** and **Manual QA Checklist** below. No Firebase/Play Console/Crashlytics tests were run because those services are not integrated in this app.
 
-### 3. Rollback & Mitigation Plan
-- **Staged Rollout**: If the failure is detected during a gradual release, the rollout will be halted immediately in the Google Play Console.
-- **Hotfix**: Since Android does not support "rolling back" to an older version for existing users, a verified hotfix with an incremented `versionCode` would be pushed. Future production builds should implement **Remote Config** to toggle fallback local data if parsing fails.
+### 3. Likeliest Production Failure & Future Monitoring
+- **Risk**: Missing or malformed `kitchens.json` asset leaving users on the Error screen.
+- **Currently Integrated**: `LogcatAnalytics` only (no Crashlytics, Sentry, Remote Config, server-side flag, or backend exists in this repo).
+- **To Add Before Production**: Integrate crash reporting (e.g., Firebase Crashlytics) and emit non-fatal events for JSON parsing / asset-load exceptions.
 
-### 4. Next Three Features (Priority Order)
-1. **Physical Payment Integration**: Evaluate physical vs. digital SKU policy to select an appropriate payment processor for the ₹1 trial and ₹249 subscription.
-2. **Real-Time Delivery Tracking**: Implementation of a background service and push notifications for live order status.
-3. **User Profiles & Favorites**: Local persistence for "Favorite Kitchens" and dietary preference filtering.
+### 4. Rollback & Mitigation Plan
+- If shipping on Google Play with a staged rollout, halt the rollout immediately upon spike detection.
+- For a fully rolled-out version, Android does not allow downgrading existing installs; ship a verified hotfix with a higher `versionCode`. *(No server-side kill switch is implemented.)*
+
+### 5. Next Three Features (Priority Order)
+1. **Payments & Policy Classification**: Classify physical meal delivery vs. digital features under Google Play Payments policy and integrate an approved processor.
+2. **Real-Time Delivery Tracking**: Backend order state + push notifications for live tiffin status.
+3. **User Profiles & Favorites**: Saved dietary filters (Veg/Non-Veg) and favorite home kitchens.
 
 ---
 
 ## Task 4 — AI Usage Disclosure
 
-- **AI Tool**: Android AI Agent (in-IDE autonomous assistant).
-- **Approximate Share of Code**: ~90% (Architectural setup, Compose UI layout, and Repository logic).
-- **Best Prompt**:
-  > Implement a single-module Jetpack Compose app named Tiffin in Kotlin (minSdk 24) with 3 screens: Kitchen List, Kitchen Detail, and Subscription Paywall. Bundle 12 local Indian home kitchens in assets/kitchens.json with 7-day menus and sample delivery windows. Implement idempotent fresh-launcher launch counting in SharedPreferences, auto-opening the paywall on launch 3 for unpaid users. Calculate the ₹249/month subscription schedule dynamically (24 hours after purchase) with local date formatting. Ensure durable persistence before unlocking paid content, retain navigation state across rotation via SavedStateHandle, and log 4 analytics events without recomposition duplication.
-- **Genuine AI Mistake**:
-  - *Mistake*: The agent initially attempted to run the Gradle build using the IDE's bundled JDK 25. This caused a compatibility failure with the Kotlin 2.0 compiler DSL.
-  - *Detection*: Observed `java.lang.IllegalArgumentException: 25.0.4.1` in the Gradle execution logs.
-  - *Correction*: Configured OpenJDK 17 (`jdk17_dir`) and set the `JAVA_HOME` environment variable to ensure a compatible build environment.
-- **Handled Manually**:
-  - Configured the standalone `org.json` dependency in `app/build.gradle.kts` (`testImplementation("org.json:json:20231013")`) to enable JSON validation in pure JVM unit tests, as the Android-bundled JSON library is not available in local test environments.
+- **AI Tool Used**: Android Studio in-IDE AI Agent (Gemini).
+- **Approximate Share of Code**: `[CANDIDATE ACTION REQUIRED: confirm your honest estimate of AI-generated vs. manually written code before submitting.]`
+- **Best Prompt (Verbatim)**:
+  - `[CANDIDATE ACTION REQUIRED: paste your exact best prompt verbatim from your actual agent conversation log before submitting. Do not submit a reconstructed summary as verbatim.]`
+- **Genuine Observed Mistakes & Fixes**:
+  - `settings.gradle.kts` contained a stray Groovy line (`apply plugin: 'com.android.application'`) inside a Kotlin DSL file, causing `Expecting an element` during sync. **Fix**: Removed the stray line; `com.android.application` remains applied in `app/build.gradle.kts`.
+  - Earlier repo/README state omitted Gradle Wrapper scripts (`gradlew`, `gradlew.bat`, `gradle-wrapper.jar`), referenced `build.gradle.kts` instead of `app/build.gradle.kts` for `org.json`, and had a `kitchen_list_viewed` duplicate-log bug plus a List-to-Paywall return-route bug (`""` kitchen ID). **Fix**: Generated official Gradle 8.7 wrapper scripts, updated AGP to `8.6.0`, fixed the bugs, and added `TiffinViewModelTest`.
+  - Running Gradle 8.7 with JDK 25 fails as an incompatible Gradle JVM. **Fix**: Run builds with JDK 17.
+- **Handled Manually by Candidate**:
+  - `[CANDIDATE ACTION REQUIRED: list only actions you personally performed (e.g., final device QA, screen recording, verifying prompt history). Do not attribute AI-agent edits to manual work.]`
 
 ---
 
 ## Verification & Test Results
 
-> Note: This project does not include `gradlew` / `gradlew.bat` scripts in the root directory. CLI commands use the bundled Gradle 8.7 distribution at `gradle_dist\gradle-8.7\bin\gradle.bat` with `JAVA_HOME` set to `jdk17_dir\jdk-17.0.10+7` (or a local JDK 17 installation).
+Verified using the checked-in Gradle Wrapper (`.\gradlew.bat`) and JDK `17.0.10` (`Eclipse Adoptium 17.0.10+7`), Gradle `8.7`, AGP `8.6.0`:
 
-| Category | Verification Details | Result |
+| Category | Command / Target | Result |
 | :--- | :--- | :--- |
-| **Debug Build** | `gradle_dist\gradle-8.7\bin\gradle.bat :app:assembleDebug` | **PASSED** (APK: 15.67 MB at `app/build/outputs/apk/debug/app-debug.apk`) |
-| **Unit Tests** | `gradle_dist\gradle-8.7\bin\gradle.bat :app:testDebugUnitTest` | **PASSED** (4 tests: JSON parsing, 24h math, date formatting, and a launch-rule check using a local helper rather than `TiffinViewModel`/`UserPreferences`) |
-| **Lint** | `gradle_dist\gradle-8.7\bin\gradle.bat :app:lintDebug` | **PASSED** (`app/build/reports/lint-results-debug.html`) |
-| **Device Test** | Physical/Emulator Runtime Verification | **PARTIAL** (App builds and launches in Android Studio; manual checklist flows below are not yet signed off) |
+| **Wrapper Version** | `.\gradlew.bat --version` | **PASSED** (`Gradle 8.7`, `JVM 17.0.10`) |
+| **Clean + Debug Build** | `.\gradlew.bat clean :app:assembleDebug` | **PASSED** (`app/build/outputs/apk/debug/app-debug.apk`, `16,436,416` bytes / `15.67 MB`) |
+| **Unit Tests** | `.\gradlew.bat :app:testDebugUnitTest` | **PASSED** (**20/20**: `KitchenRepositoryTest` 5, `TiffinLaunchAndSubscriptionTest` 4, `TiffinViewModelTest` 11; 0 failures, 0 errors, 0 skipped) |
+| **Android Lint** | `.\gradlew.bat :app:lintDebug` | **PASSED** (0 errors, 26 warnings; `app/build/reports/lint-results-debug.html`) |
+| **Device Cold-Launch Smoke** | OnePlus CPH2401 (Android 14 / API 34), clean reinstall + Launches 1–4 via `adb` + `logcat` | **PARTIAL** — Launch 1: 1× `kitchen_list_viewed`; Launch 2: 1× `kitchen_list_viewed`; Launch 3: 1× `paywall_viewed` (`auto_third_launch`, 0× list view); Launch 4: 1× `kitchen_list_viewed`; 0 crashes. |
+| **Interactive Device UI QA** | Visual taps, purchase persistence across force-stop, rotation, empty/error UI, <90s screen recording | **NOT RUN** (Connected device was on the lock screen during automated verification) |
+
+> **APK Availability:** `app/build/outputs/apk/debug/app-debug.apk` is excluded by `.gitignore` and is **not** downloadable from GitHub. Attach it directly to the submission email thread or share a stable download link.
+
+---
+
+## Manual QA Checklist
+
+- [x] Gradle Wrapper builds cleanly with JDK 17 (`clean`, `assembleDebug`, `testDebugUnitTest`, `lintDebug`)
+- [x] Fresh Launch 1 & 2 log `kitchen_list_viewed` exactly once (`adb` + `logcat`, API 34)
+- [x] Fresh Launch 3 (unpaid) triggers `paywall_viewed` (`auto_third_launch`) with no duplicate `kitchen_list_viewed` (`adb` + `logcat`, API 34)
+- [x] Fresh Launch 4 (unpaid) does not auto-open paywall (`adb` + `logcat`, API 34)
+- [ ] Visually confirm List screen (12 kitchens), Detail screen (locked Monday preview + Subscribe), and Paywall screen (live ₹1 / ₹249 date copy)
+- [ ] Tap List **Subscribe ₹1** chip → dismiss → verify return to List
+- [ ] Tap Detail Subscribe (bottom bar & locked card) → dismiss → verify return to same Kitchen Detail
+- [ ] Complete simulated ₹1 purchase → verify menu & delivery slots unlock and persisted date/time is exact +24h
+- [ ] Force-stop and reopen app → verify paid state persists and paywall does not return
+- [ ] Rotate device on all three screens → verify state is retained
+- [ ] Record <90-second screen recording showing all three screens and paywall not returning after purchase
 
 ---
 
 ## How to Build and Run
 
-1. **Open the project root** (containing `settings.gradle.kts`) in Android Studio.
-2. **JDK Requirement**: Ensure **JDK 17** is configured in *Settings -> Build Tools -> Gradle* (bundled at `jdk17_dir\jdk-17.0.10+7`).
-3. **Sync**: Sync the Gradle project files.
-4. **Run**:
-   - **Unit Tests** (PowerShell, using bundled Gradle/JDK):
+1. Open the repository root (containing `settings.gradle.kts`) in Android Studio.
+2. Ensure **JDK 17** is selected under *Settings → Build, Execution, Deployment → Build Tools → Gradle → Gradle JDK* (or set `JAVA_HOME` temporarily in your shell).
+3. Build and test using the checked-in Gradle Wrapper:
+   - **Windows (PowerShell)**:
      ```powershell
-     $env:JAVA_HOME = 'D:\AI WORKSPACE\jdk17_dir\jdk-17.0.10+7'
-     & 'D:\AI WORKSPACE\gradle_dist\gradle-8.7\bin\gradle.bat' :app:testDebugUnitTest
+     .\gradlew.bat --version
+     .\gradlew.bat clean :app:assembleDebug :app:testDebugUnitTest :app:lintDebug
      ```
-   - **Install**: Run the `:app` module on an emulator or device (API 24+). Debug APK output: `app/build/outputs/apk/debug/app-debug.apk`.
+   - **macOS / Linux**:
+     ```bash
+     ./gradlew --version
+     ./gradlew clean :app:assembleDebug :app:testDebugUnitTest :app:lintDebug
+     ```
+4. Install/run `:app` on an Android device or emulator (API 24+). Local debug APK output: `app/build/outputs/apk/debug/app-debug.apk`.

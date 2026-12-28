@@ -11,7 +11,11 @@ import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.WorkspacePremium
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -23,6 +27,7 @@ import com.propel.tiffin.data.UserPreferences
 import com.propel.tiffin.ui.PaywallSource
 import com.propel.tiffin.ui.TiffinUiState
 import com.propel.tiffin.ui.theme.VegGreen
+import kotlinx.coroutines.delay
 import java.text.SimpleDateFormat
 import java.util.*
 
@@ -37,8 +42,17 @@ fun PaywallScreen(
     val subscriptionState = uiState.subscriptionState
     val isPaid = subscriptionState.isPaid
 
-    val nowMillis = remember { System.currentTimeMillis() }
-    val previewNextChargeMillis = nowMillis + UserPreferences.TWENTY_FOUR_HOURS_MILLIS
+    var quoteTimeMillis by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(isPaid) {
+        if (!isPaid) {
+            while (true) {
+                quoteTimeMillis = System.currentTimeMillis()
+                delay(15_000L)
+            }
+        }
+    }
+
+    val previewNextChargeMillis = quoteTimeMillis + UserPreferences.TWENTY_FOUR_HOURS_MILLIS
 
     val formattedNextChargeDate = remember(isPaid, subscriptionState.nextPlanStartTimeMillis, previewNextChargeMillis) {
         val targetMillis = if (isPaid) subscriptionState.nextPlanStartTimeMillis else previewNextChargeMillis
@@ -141,9 +155,9 @@ fun PaywallScreen(
 
                         Text(
                             text = if (isPaid) {
-                                "₹1 was charged on $formattedPurchaseDate. ₹249 is charged on $formattedNextChargeDate, exactly 24 hours later, for the ₹249/month plan."
+                                "₹1 trial activated on $formattedPurchaseDate. ₹249/month begins on $formattedNextChargeDate, 24 hours later."
                             } else {
-                                "₹1 is charged now. ₹249 is charged on $formattedNextChargeDate, exactly 24 hours later, for the ₹249/month plan."
+                                "₹1 is charged now. If you start now, ₹249/month begins on $formattedNextChargeDate, 24 hours later."
                             },
                             style = MaterialTheme.typography.bodyMedium,
                             fontWeight = FontWeight.SemiBold,
@@ -262,9 +276,13 @@ fun FeatureRow(text: String) {
     }
 }
 
-fun formatDateAndLocalTime(timestampMillis: Long): String {
+fun formatDateAndLocalTime(
+    timestampMillis: Long,
+    timeZone: TimeZone = TimeZone.getDefault(),
+    locale: Locale = Locale.getDefault()
+): String {
     if (timestampMillis <= 0L) return "N/A"
-    val sdf = SimpleDateFormat("EEEE, MMMM d, yyyy 'at' h:mm a", Locale.getDefault())
-    sdf.timeZone = TimeZone.getDefault()
+    val sdf = SimpleDateFormat("EEEE, MMMM d, yyyy 'at' h:mm a", locale)
+    sdf.timeZone = timeZone
     return sdf.format(Date(timestampMillis))
 }

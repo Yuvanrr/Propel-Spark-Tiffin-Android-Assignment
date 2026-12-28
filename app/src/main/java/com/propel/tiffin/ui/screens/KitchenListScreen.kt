@@ -123,39 +123,38 @@ fun KitchenListScreen(
                         }
                     }
                 }
-                is KitchensUiState.Success -> {
-                    if (state.kitchens.isEmpty()) {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .padding(24.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.Center
-                        ) {
-                            Text(
-                                text = "No home kitchens available nearby right now.",
-                                style = MaterialTheme.typography.bodyLarge
-                            )
-                            Spacer(modifier = Modifier.height(16.dp))
-                            Button(onClick = onRetryClick) {
-                                Text("Refresh Catalog")
-                            }
+                is KitchensUiState.Empty -> {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(24.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center
+                    ) {
+                        Text(
+                            text = "No home kitchens available nearby right now.",
+                            style = MaterialTheme.typography.bodyLarge
+                        )
+                        Spacer(modifier = Modifier.height(16.dp))
+                        Button(onClick = onRetryClick) {
+                            Text("Refresh Catalog")
                         }
-                    } else {
-                        LazyColumn(
-                            modifier = Modifier.fillMaxSize(),
-                            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
-                            verticalArrangement = Arrangement.spacedBy(12.dp)
-                        ) {
-                            items(
-                                items = state.kitchens,
-                                key = { it.id }
-                            ) { kitchen ->
-                                KitchenCard(
-                                    kitchen = kitchen,
-                                    onClick = { onKitchenClick(kitchen) }
-                                )
-                            }
+                    }
+                }
+                is KitchensUiState.Success -> {
+                    LazyColumn(
+                        modifier = Modifier.fillMaxSize(),
+                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        items(
+                            items = state.kitchens,
+                            key = { it.id }
+                        ) { kitchen ->
+                            KitchenCard(
+                                kitchen = kitchen,
+                                onClick = { onKitchenClick(kitchen) }
+                            )
                         }
                     }
                 }
