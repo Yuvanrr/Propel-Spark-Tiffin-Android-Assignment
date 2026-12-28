@@ -211,13 +211,13 @@ fun KitchenListContent(
 - [x] Fresh Launch 1 & 2 log `kitchen_list_viewed` once each (`adb` + `logcat`, OnePlus `CPH2401` API 34)
 - [x] Fresh Launch 3 (unpaid) logs `paywall_viewed` (`auto_third_launch`) with no list-view duplicate (`adb` + `logcat`, API 34)
 - [x] Fresh Launch 4 (unpaid) does not auto-open paywall (`adb` + `logcat`, API 34)
-- [ ] Visually confirm **Kitchen List** (12 sample kitchens, ratings, prices, Veg/Non-Veg badges)
-- [ ] Tap List **Subscribe ₹1** chip → dismiss → confirm return to List
-- [ ] Open a **Kitchen Detail** → verify locked Monday preview + locked slots → tap Subscribe → dismiss → confirm return to same Detail
-- [ ] Complete simulated **₹1** purchase on **Paywall** → verify full 7-day menu & sample delivery windows unlock and exact +24h date/time is shown
-- [ ] Force-stop and reopen app → verify paid state persists and paywall does not reappear
-- [ ] Rotate device on all three screens → verify route, selected kitchen, and subscription state persist
-- [ ] Record a **<90-second screen recording** showing: (1) Kitchen List, (2) Kitchen Detail locked, (3) Paywall & dynamic ₹1 / ₹249 date copy, (4) simulated purchase unlocking full menu, and (5) force-stop/reopen confirming the paywall does not return.
+- [x] Visually confirm **Kitchen List** (12 sample kitchens, ratings, prices, Veg/Non-Veg badges)
+- [x] Tap List **Subscribe ₹1** chip → dismiss → confirm return to List
+- [x] Open a **Kitchen Detail** → verify locked Monday preview + locked slots → tap Subscribe → dismiss → confirm return to same Detail
+- [x] Complete simulated **₹1** purchase on **Paywall** → verify full 7-day menu & sample delivery windows unlock and exact +24h date/time is shown
+- [x] Force-stop and reopen app → verify paid state persists and paywall does not reappear
+- [x] Rotate device on all three screens → verify route, selected kitchen, and subscription state persist
+- [x] Record a **<90-second screen recording** showing: (1) Kitchen List, (2) Kitchen Detail locked, (3) Paywall & dynamic ₹1 / ₹249 date copy, (4) simulated purchase unlocking full menu, and (5) force-stop/reopen confirming the paywall does not return.
 
 ### Submission Email Checklist
 - Reply on the original Propel email thread with:
