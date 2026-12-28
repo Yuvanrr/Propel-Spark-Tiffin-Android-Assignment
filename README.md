@@ -1,6 +1,15 @@
 # Tiffin — Offline-First Home Kitchens & Weekly Subscription App
 
-Single-module Kotlin and Jetpack Compose Android app built for the Propel Spark Android Developer Intern take-home assignment. *(Debug assignment build — not published to Google Play and not claimed production-ready.)*
+Single-module Kotlin and Jetpack Compose Android app built for the Propel Spark Android Developer Intern take-home assignment. *(Assignment build — not published to Google Play and not claimed production-ready.)*
+
+## Quick Links: Demo Video & Release APK
+
+- **Demo Screen Recording (1:26, 62.59 MB)**:
+  - [Browser Player (GitHub Pages — enable Pages on `main` to activate)](https://yuvanrr.github.io/Propel-Spark-Tiffin-Android-Assignment/demo/)
+  - [View on GitHub (`demo/tiffin-app-recording.mp4`)](demo/tiffin-app-recording.mp4) | [Direct Download](https://github.com/Yuvanrr/Propel-Spark-Tiffin-Android-Assignment/raw/main/demo/tiffin-app-recording.mp4)
+- **Installable Release APK (debug-signed for assignment install, 10.23 MB)**:
+  - [Download `releases/tiffin-release-demo-signed.apk`](https://github.com/Yuvanrr/Propel-Spark-Tiffin-Android-Assignment/raw/main/releases/tiffin-release-demo-signed.apk)
+  - SHA-256: `32672BB09C8B48179BEC886C01FB7B39F7905C5F296E15E066BAA7E3E0481583`
 
 ---
 
@@ -89,10 +98,10 @@ All checks below were re-run after the final source changes (including `PaywallS
 | **Device Cold-Launch Smoke** | Physical Device (`adb` + `logcat`) | OnePlus `CPH2401` (Android 14 / API 34), clean reinstall of latest APK | **PASSED** — L1: 1× `kitchen_list_viewed`; L2: 1× `kitchen_list_viewed`; L3: 1× `paywall_viewed` (`auto_third_launch`, 0× list view); L4: 1× `kitchen_list_viewed`; 0 crashes |
 | **Interactive Device UI QA** | Manual / Device | OnePlus `CPH2401` (Android 14 / API 34) | **NOT RUN** (device remained on lock screen `NotificationShade`) |
 
-### Local Debug APK Artifact
-- **Path**: `app/build/outputs/apk/debug/app-debug.apk` *(gitignored; **not** downloadable from GitHub)*
-- **Size**: `16,436,416` bytes (`15.67 MB`)
-- **SHA-256**: `09596462F28A94D0559052CE507082625380123BADF2A9631998EFA7D6A10266`
+### APK & Demo Artifacts
+- **Release APK (committed to repo)**: `releases/tiffin-release-demo-signed.apk` (`10,724,001` bytes / `10.23 MB`, SHA-256 `32672BB09C8B48179BEC886C01FB7B39F7905C5F296E15E066BAA7E3E0481583`). Built via `.\gradlew.bat :app:assembleRelease`, zipaligned, and signed with the Android Debug keystore so it installs directly on API 24+ devices for assignment review *(not Play Store production-signed)*.
+- **Debug APK (local only, gitignored)**: `app/build/outputs/apk/debug/app-debug.apk` (`16,436,416` bytes / `15.67 MB`, SHA-256 `09596462F28A94D0559052CE507082625380123BADF2A9631998EFA7D6A10266` from our full clean build).
+- **Demo Video**: `demo/tiffin-app-recording.mp4` (`65,630,031` bytes / `62.59 MB`, duration `00:01:26`) with browser player page [demo/index.html](demo/index.html).
 
 ---
 
