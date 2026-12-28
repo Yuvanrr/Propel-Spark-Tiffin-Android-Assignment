@@ -1,0 +1,254 @@
+[
+  {
+    "id": "k1",
+    "name": "Annapurna Ghar ka Khana",
+    "cuisine": "North Indian",
+    "pricePerTiffin": 130.0,
+    "foodType": "VEG",
+    "rating": 4.8,
+    "sampleDeliveryWindows": [
+      "Lunch: 12:30 PM - 2:00 PM (Sample Window)",
+      "Dinner: 7:30 PM - 9:00 PM (Sample Window)"
+    ],
+    "weeklyMenu": [
+      {"day": "Monday", "mainDish": "Paneer Butter Masala", "sideDish": "Dal Tadka", "breadOrRice": "Phulka (3 pcs) & Jeera Rice", "accompaniment": "Cucumber Raita"},
+      {"day": "Tuesday", "mainDish": "Aloo Gobi Matar", "sideDish": "Rajma Masala", "breadOrRice": "Butter Roti (3 pcs) & Steamed Rice", "accompaniment": "Boondi Raita"},
+      {"day": "Wednesday", "mainDish": "Kadhai Paneer", "sideDish": "Yellow Dal Fry", "breadOrRice": "Tawa Paratha (2 pcs) & Peas Pulao", "accompaniment": "Green Salad"},
+      {"day": "Thursday", "mainDish": "Bhindi Masala", "sideDish": "Chana Dal", "breadOrRice": "Phulka (3 pcs) & Steamed Rice", "accompaniment": "Curd & Pickle"},
+      {"day": "Friday", "mainDish": "Veg Kolhapuri", "sideDish": "Dal Makhani", "breadOrRice": "Butter Roti (3 pcs) & Veg Pulao", "accompaniment": "Gulab Jamun"},
+      {"day": "Saturday", "mainDish": "Malai Kofta", "sideDish": "Panchmel Dal", "breadOrRice": "Missi Roti (2 pcs) & Steamed Rice", "accompaniment": "Onion Salad"},
+      {"day": "Sunday", "mainDish": "Special Shahi Paneer", "sideDish": "Dal Tadka", "breadOrRice": "Garlic Naan (2 pcs) & Veg Biryani", "accompaniment": "Kheer"}
+    ]
+  },
+  {
+    "id": "k2",
+    "name": "Amma's South Tiffin",
+    "cuisine": "South Indian",
+    "pricePerTiffin": 110.0,
+    "foodType": "VEG",
+    "rating": 4.9,
+    "sampleDeliveryWindows": [
+      "Lunch: 12:00 PM - 1:30 PM (Sample Window)",
+      "Dinner: 7:00 PM - 8:30 PM (Sample Window)"
+    ],
+    "weeklyMenu": [
+      {"day": "Monday", "mainDish": "Traditional Sambar", "sideDish": "Potato Poriyal", "breadOrRice": "Steamed Ponni Rice", "accompaniment": "Rasam & Appalam"},
+      {"day": "Tuesday", "mainDish": "Vathal Kuzhambu", "sideDish": "Cabbage Kootu", "breadOrRice": "Steamed Ponni Rice", "accompaniment": "Curd & Mango Pickle"},
+      {"day": "Wednesday", "mainDish": "Drumstick Sambar", "sideDish": "Beans Carrot Poriyal", "breadOrRice": "Steamed Rice & Chapati (2 pcs)", "accompaniment": "Tomato Rasam"},
+      {"day": "Thursday", "mainDish": "Spinach Keerai Kootu", "sideDish": "Raw Banana Fry", "breadOrRice": "Steamed Rice", "accompaniment": "Buttermilk"},
+      {"day": "Friday", "mainDish": "Mysore Rasam", "sideDish": "Chow Chow Poriyal", "breadOrRice": "Lemon Rice & Chapati (2 pcs)", "accompaniment": "Payasam"},
+      {"day": "Saturday", "mainDish": "Tomato Rice", "sideDish": "Urulai Kizhangu Fry", "breadOrRice": "Steamed Rice", "accompaniment": "Curd Rice"},
+      {"day": "Sunday", "mainDish": "Special Bisi Bele Bath", "sideDish": "Potato Chips", "breadOrRice": "Curd Rice", "accompaniment": "Semiya Payasam"}
+    ]
+  },
+  {
+    "id": "k3",
+    "name": "Maa Ki Rasoi",
+    "cuisine": "Punjabi",
+    "pricePerTiffin": 150.0,
+    "foodType": "NON_VEG",
+    "rating": 4.7,
+    "sampleDeliveryWindows": [
+      "Lunch: 1:00 PM - 2:30 PM (Sample Window)",
+      "Dinner: 8:00 PM - 9:30 PM (Sample Window)"
+    ],
+    "weeklyMenu": [
+      {"day": "Monday", "mainDish": "Punjabi Chicken Curry", "sideDish": "Dal Makhani", "breadOrRice": "Tandoori Roti (3 pcs) & Jeera Rice", "accompaniment": "Lassi"},
+      {"day": "Tuesday", "mainDish": "Kadhai Paneer", "sideDish": "Yellow Dal", "breadOrRice": "Butter Roti (3 pcs) & Steamed Rice", "accompaniment": "Mint Chutney"},
+      {"day": "Wednesday", "mainDish": "Egg Curry (2 Eggs)", "sideDish": "Aloo Matar", "breadOrRice": "Phulka (3 pcs) & Steamed Rice", "accompaniment": "Onion Cucumber Salad"},
+      {"day": "Thursday", "mainDish": "Amritsari Chole", "sideDish": "Black Dal", "breadOrRice": "Bhature (2 pcs) & Rice", "accompaniment": "Pickle & Fried Chilli"},
+      {"day": "Friday", "mainDish": "Butter Chicken", "sideDish": "Yellow Dal Fry", "breadOrRice": "Butter Naan (2 pcs) & Matar Pulao", "accompaniment": "Gajar Ka Halwa"},
+      {"day": "Saturday", "mainDish": "Kadi Pakora", "sideDish": "Jeera Aloo", "breadOrRice": "Phulka (3 pcs) & Steamed Rice", "accompaniment": "Boondi Raita"},
+      {"day": "Sunday", "mainDish": "Special Mutton Curry", "sideDish": "Dal Makhani", "breadOrRice": "Butter Roti (3 pcs) & Chicken Biryani", "accompaniment": "Pineapple Raita"}
+    ]
+  },
+  {
+    "id": "k4",
+    "name": "Shree Home Foods",
+    "cuisine": "Gujarati",
+    "pricePerTiffin": 120.0,
+    "foodType": "VEG",
+    "rating": 4.6,
+    "sampleDeliveryWindows": [
+      "Lunch: 12:15 PM - 1:45 PM (Sample Window)",
+      "Dinner: 7:15 PM - 8:45 PM (Sample Window)"
+    ],
+    "weeklyMenu": [
+      {"day": "Monday", "mainDish": "Sev Tameta Nu Shaak", "sideDish": "Gujarati Kadi", "breadOrRice": "Phulka Roti (4 pcs) & Steamed Rice", "accompaniment": "Kachumber Salad"},
+      {"day": "Tuesday", "mainDish": "Ringan Bharta", "sideDish": "Tuver Dal", "breadOrRice": "Bajra Roti (2 pcs) & Rice", "accompaniment": "Chaas (Buttermilk)"},
+      {"day": "Wednesday", "mainDish": "Bhindanu Shaak", "sideDish": "Gujarati Dal", "breadOrRice": "Soft Rotli (4 pcs) & Jeera Rice", "accompaniment": "Sukhdi Sweet"},
+      {"day": "Thursday", "mainDish": "Rasawala Aloo Shaak", "sideDish": "Kadi", "breadOrRice": "Puri (5 pcs) & Steamed Rice", "accompaniment": "Shrikhand"},
+      {"day": "Friday", "mainDish": "Mix Veg Undhiyu", "sideDish": "Khati Meethi Dal", "breadOrRice": "Puri (5 pcs) & Veg Pulao", "accompaniment": "Jalebi"},
+      {"day": "Saturday", "mainDish": "Dudhi Chana Dal Shaak", "sideDish": "Gujarati Kadi", "breadOrRice": "Rotli (4 pcs) & Rice", "accompaniment": "Pickle & Papad"},
+      {"day": "Sunday", "mainDish": "Special Gujarati Thali", "sideDish": "Dal Dhokli", "breadOrRice": "Rotli (4 pcs) & Masala Khichdi", "accompaniment": "Basundi"}
+    ]
+  },
+  {
+    "id": "k5",
+    "name": "Swad Maharashtrian Tiffin",
+    "cuisine": "Maharashtrian",
+    "pricePerTiffin": 140.0,
+    "foodType": "VEG",
+    "rating": 4.5,
+    "sampleDeliveryWindows": [
+      "Lunch: 12:30 PM - 2:00 PM (Sample Window)",
+      "Dinner: 7:30 PM - 9:00 PM (Sample Window)"
+    ],
+    "weeklyMenu": [
+      {"day": "Monday", "mainDish": "Batata Bhaaji", "sideDish": "Varan Bhaat", "breadOrRice": "Poli / Chapati (3 pcs) & Indrayani Rice", "accompaniment": "Koshimbir"},
+      {"day": "Tuesday", "mainDish": "Bharli Vangi (Stuffed Eggplant)", "sideDish": "Katachi Amti", "breadOrRice": "Jowar Bhakri (2 pcs) & Steamed Rice", "accompaniment": "Solkadhi"},
+      {"day": "Wednesday", "mainDish": "Usal Pav / Matki Usal", "sideDish": "Varan", "breadOrRice": "Chapati (3 pcs) & Rice", "accompaniment": "Kanda Lemon"},
+      {"day": "Thursday", "mainDish": "Pitla", "sideDish": "Masala Bhaat", "breadOrRice": "Bhakri (2 pcs)", "accompaniment": "Thecha & Curd"},
+      {"day": "Friday", "mainDish": "Paneer Rassa", "sideDish": "Amti", "breadOrRice": "Chapati (3 pcs) & Jeera Rice", "accompaniment": "Puran Poli (1 pc)"},
+      {"day": "Saturday", "mainDish": "Shev Bhaaji", "sideDish": "Varan", "breadOrRice": "Chapati (3 pcs) & Steamed Rice", "accompaniment": "Fried Chilli & Papad"},
+      {"day": "Sunday", "mainDish": "Special Misal Pav", "sideDish": "Katachi Amti", "breadOrRice": "Pav (4 pcs) & Masala Bhaat", "accompaniment": "Shrikhand"}
+    ]
+  },
+  {
+    "id": "k6",
+    "name": "Bong Kitchen & Catering",
+    "cuisine": "Bengali",
+    "pricePerTiffin": 160.0,
+    "foodType": "NON_VEG",
+    "rating": 4.8,
+    "sampleDeliveryWindows": [
+      "Lunch: 1:00 PM - 2:30 PM (Sample Window)",
+      "Dinner: 8:00 PM - 9:30 PM (Sample Window)"
+    ],
+    "weeklyMenu": [
+      {"day": "Monday", "mainDish": "Rui Macher Jhol (Fish Curry)", "sideDish": "Bhaja Moong Dal", "breadOrRice": "Gobindobhog Steamed Rice", "accompaniment": "Begun Bhaja"},
+      {"day": "Tuesday", "mainDish": "Aloo Posto", "sideDish": "Tok Dal", "breadOrRice": "Steamed Rice & Luchi (2 pcs)", "accompaniment": "Tomato Chutney"},
+      {"day": "Wednesday", "mainDish": "Dimer Dalna (Egg Curry)", "sideDish": "Cholar Dal", "breadOrRice": "Steamed Rice & Parota (2 pcs)", "accompaniment": "Papad"},
+      {"day": "Thursday", "mainDish": "Chanar Dalna (Cottage Cheese)", "sideDish": "Moong Dal", "breadOrRice": "Steamed Rice & Roti (2 pcs)", "accompaniment": "Jhuri Aloo Bhaja"},
+      {"day": "Friday", "mainDish": "Chicken Kosha", "sideDish": "Peas Pulao", "breadOrRice": "Gobindobhog Rice & Luchi (2 pcs)", "accompaniment": "Rosogolla"},
+      {"day": "Saturday", "mainDish": "Katla Kalia", "sideDish": "Lau Ghonto", "breadOrRice": "Steamed Rice", "accompaniment": "Plastic Chutney"},
+      {"day": "Sunday", "mainDish": "Kolkata Mutton Biryani", "sideDish": "Chicken Chap", "breadOrRice": "Biryani Rice", "accompaniment": "Mishti Doi"}
+    ]
+  },
+  {
+    "id": "k7",
+    "name": "Zaika Awadhi Kitchen",
+    "cuisine": "Awadhi",
+    "pricePerTiffin": 180.0,
+    "foodType": "NON_VEG",
+    "rating": 4.9,
+    "sampleDeliveryWindows": [
+      "Lunch: 1:15 PM - 2:45 PM (Sample Window)",
+      "Dinner: 8:15 PM - 9:45 PM (Sample Window)"
+    ],
+    "weeklyMenu": [
+      {"day": "Monday", "mainDish": "Lucknowi Chicken Korma", "sideDish": "Yellow Dal", "breadOrRice": "Rumali Roti (3 pcs) & Jeera Rice", "accompaniment": "Sirka Pyaz"},
+      {"day": "Tuesday", "mainDish": "Paneer Pasanda", "sideDish": "Dal Tadka", "breadOrRice": "Butter Paratha (2 pcs) & Steamed Rice", "accompaniment": "Mint Raita"},
+      {"day": "Wednesday", "mainDish": "Egg Do Pyaza", "sideDish": "Aloo Matar Curry", "breadOrRice": "Phulka (3 pcs) & Matar Rice", "accompaniment": "Green Salad"},
+      {"day": "Thursday", "mainDish": "Veg Navratan Korma", "sideDish": "Dal Makhani", "breadOrRice": "Naan (2 pcs) & Steamed Rice", "accompaniment": "Boondi Raita"},
+      {"day": "Friday", "mainDish": "Galouti Kebab with Paratha", "sideDish": "Chicken Gravy", "breadOrRice": "Mughlai Paratha (2 pcs) & Pulao", "accompaniment": "Phirni"},
+      {"day": "Saturday", "mainDish": "Bhuna Gosht", "sideDish": "Dal Fry", "breadOrRice": "Tandoori Roti (3 pcs) & Steamed Rice", "accompaniment": "Onion Salad"},
+      {"day": "Sunday", "mainDish": "Awadhi Dum Biryani", "sideDish": "Mirchi Ka Salan", "breadOrRice": "Biryani Rice", "accompaniment": "Shahi Tukda"}
+    ]
+  },
+  {
+    "id": "k8",
+    "name": "Kasturi Chettinad Home Meals",
+    "cuisine": "Chettinad",
+    "pricePerTiffin": 150.0,
+    "foodType": "NON_VEG",
+    "rating": 4.7,
+    "sampleDeliveryWindows": [
+      "Lunch: 12:30 PM - 2:00 PM (Sample Window)",
+      "Dinner: 7:30 PM - 9:00 PM (Sample Window)"
+    ],
+    "weeklyMenu": [
+      {"day": "Monday", "mainDish": "Chettinad Chicken Masala", "sideDish": "Poondu Rasam", "breadOrRice": "Steamed Rice & Parotta (2 pcs)", "accompaniment": "Appalam"},
+      {"day": "Tuesday", "mainDish": "Ennai Kathirikai (Stuffed Brinjal)", "sideDish": "Keerai Sambar", "breadOrRice": "Steamed Rice", "accompaniment": "Curd"},
+      {"day": "Wednesday", "mainDish": "Chettinad Fish Curry", "sideDish": "Potato Podimas", "breadOrRice": "Steamed Rice & Parotta (1 pc)", "accompaniment": "Onion Salad"},
+      {"day": "Thursday", "mainDish": "Vada Curry", "sideDish": "Pepper Rasam", "breadOrRice": "Steamed Rice & Chapati (2 pcs)", "accompaniment": "Buttermilk"},
+      {"day": "Friday", "mainDish": "Pepper Chicken Sukka", "sideDish": "Kootu", "breadOrRice": "Ghee Rice & Parotta (1 pc)", "accompaniment": "Elaneer Payasam"},
+      {"day": "Saturday", "mainDish": "Egg Pepper Roast", "sideDish": "Tomato Sambar", "breadOrRice": "Steamed Rice", "accompaniment": "Pickle"},
+      {"day": "Sunday", "mainDish": "Special Mutton Chukka", "sideDish": "Nandu Crab Rasam", "breadOrRice": "Biryani Rice & Parotta (2 pcs)", "accompaniment": "Raita"}
+    ]
+  },
+  {
+    "id": "k9",
+    "name": "Rajasthani Thali Express",
+    "cuisine": "Rajasthani",
+    "pricePerTiffin": 135.0,
+    "foodType": "VEG",
+    "rating": 4.6,
+    "sampleDeliveryWindows": [
+      "Lunch: 12:45 PM - 2:15 PM (Sample Window)",
+      "Dinner: 7:45 PM - 9:15 PM (Sample Window)"
+    ],
+    "weeklyMenu": [
+      {"day": "Monday", "mainDish": "Dal Baati Churma", "sideDish": "Panchmel Dal", "breadOrRice": "Baati (4 pcs)", "accompaniment": "Garlic Chutney"},
+      {"day": "Tuesday", "mainDish": "Gatte Ki Sabzi", "sideDish": "Kadhi", "breadOrRice": "Missi Roti (2 pcs) & Rice", "accompaniment": "Boondi Raita"},
+      {"day": "Wednesday", "mainDish": "Ker Sangri", "sideDish": "Moong Dal Fry", "breadOrRice": "Phulka (3 pcs) & Steamed Rice", "accompaniment": "Papad"},
+      {"day": "Thursday", "mainDish": "Pithod Ki Sabzi", "sideDish": "Marwadi Kadhi", "breadOrRice": "Bajra Roti (2 pcs) & Rice", "accompaniment": "Butter & Jaggery"},
+      {"day": "Friday", "mainDish": "Aloo Mangodi Sabzi", "sideDish": "Yellow Dal", "breadOrRice": "Phulka (3 pcs) & Jeera Rice", "accompaniment": "Ghevar (1 pc)"},
+      {"day": "Saturday", "mainDish": "Govind Gatta Curry", "sideDish": "Chana Dal", "breadOrRice": "Missi Roti (2 pcs) & Steamed Rice", "accompaniment": "Onion Chutney"},
+      {"day": "Sunday", "mainDish": "Special Rajasthani Thali", "sideDish": "Dal Baati & Kadhi", "breadOrRice": "Baati (4 pcs) & Pulao", "accompaniment": "Churma Ladoo"}
+    ]
+  },
+  {
+    "id": "k10",
+    "name": "Flavors of Malabar",
+    "cuisine": "Kerala",
+    "pricePerTiffin": 165.0,
+    "foodType": "NON_VEG",
+    "rating": 4.8,
+    "sampleDeliveryWindows": [
+      "Lunch: 1:00 PM - 2:30 PM (Sample Window)",
+      "Dinner: 8:00 PM - 9:30 PM (Sample Window)"
+    ],
+    "weeklyMenu": [
+      {"day": "Monday", "mainDish": "Malabar Chicken Curry", "sideDish": "Cabbage Thoran", "breadOrRice": "Kerala Matta Rice & Parotta (2 pcs)", "accompaniment": "Morum Vellam"},
+      {"day": "Tuesday", "mainDish": "Nadan Kadala Curry", "sideDish": "Aviyal", "breadOrRice": "Matta Rice & Appam (2 pcs)", "accompaniment": "Mango Pickle"},
+      {"day": "Wednesday", "mainDish": "Fish Curry (Nadan Fish Curry)", "sideDish": "Kalan", "breadOrRice": "Matta Rice", "accompaniment": "Inji Puli"},
+      {"day": "Thursday", "mainDish": "Vegetable Stew", "sideDish": "Olan", "breadOrRice": "Appam (3 pcs) & Matta Rice", "accompaniment": "Papadum"},
+      {"day": "Friday", "mainDish": "Chicken Roast", "sideDish": "Erissery", "breadOrRice": "Ghee Rice & Parotta (2 pcs)", "accompaniment": "Ada Pradhaman"},
+      {"day": "Saturday", "mainDish": "Egg Roast", "sideDish": "Parippu Curry", "breadOrRice": "Matta Rice & Chapati (2 pcs)", "accompaniment": "Curd"},
+      {"day": "Sunday", "mainDish": "Malabar Mutton Biryani", "sideDish": "Chicken Fry", "breadOrRice": "Kaima Rice Biryani", "accompaniment": "Dates Pickled & Raita"}
+    ]
+  },
+  {
+    "id": "k11",
+    "name": "Sindhi Swad Tiffin",
+    "cuisine": "Sindhi",
+    "pricePerTiffin": 125.0,
+    "foodType": "VEG",
+    "rating": 4.5,
+    "sampleDeliveryWindows": [
+      "Lunch: 12:30 PM - 2:00 PM (Sample Window)",
+      "Dinner: 7:30 PM - 9:00 PM (Sample Window)"
+    ],
+    "weeklyMenu": [
+      {"day": "Monday", "mainDish": "Sindhi Kadhi", "sideDish": "Aloo Tuk", "breadOrRice": "Phulka (3 pcs) & Chawala (Rice)", "accompaniment": "Sweet Boondi"},
+      {"day": "Tuesday", "mainDish": "Sai Bhaji", "sideDish": "Bhugal Chawal", "breadOrRice": "Phulka (3 pcs)", "accompaniment": "Curd & Papadam"},
+      {"day": "Wednesday", "mainDish": "Seyun Patata / Aloo Baingan", "sideDish": "Yellow Dal", "breadOrRice": "Phulka (3 pcs) & Steamed Rice", "accompaniment": "Kachumber"},
+      {"day": "Thursday", "mainDish": "Teevan (Veg Curry)", "sideDish": "Koki (1 pc)", "breadOrRice": "Phulka (2 pcs) & Rice", "accompaniment": "Pickle"},
+      {"day": "Friday", "mainDish": "Dal Pakwan Special", "sideDish": "Chana Dal", "breadOrRice": "Crispy Pakwan (2 pcs)", "accompaniment": "Meethi Chutney & Sev"},
+      {"day": "Saturday", "mainDish": "Bhindi Basar", "sideDish": "Sindhi Kadhi", "breadOrRice": "Phulka (3 pcs) & Rice", "accompaniment": "Onion Salad"},
+      {"day": "Sunday", "mainDish": "Special Sindhi Thali", "sideDish": "Sai Bhaji & Aloo Tuk", "breadOrRice": "Koki (2 pcs) & Bhugal Chawal", "accompaniment": "Gulab Jamun"}
+    ]
+  },
+  {
+    "id": "k12",
+    "name": "Hyderabadi Spice Kitchen",
+    "cuisine": "Hyderabadi",
+    "pricePerTiffin": 175.0,
+    "foodType": "NON_VEG",
+    "rating": 4.9,
+    "sampleDeliveryWindows": [
+      "Lunch: 1:00 PM - 2:30 PM (Sample Window)",
+      "Dinner: 8:00 PM - 9:30 PM (Sample Window)"
+    ],
+    "weeklyMenu": [
+      {"day": "Monday", "mainDish": "Hyderabadi Chicken Gravy", "sideDish": "Khatti Dal", "breadOrRice": "Naan (2 pcs) & Bagara Rice", "accompaniment": "Mirchi Ka Salan"},
+      {"day": "Tuesday", "mainDish": "Paneer Shahi Gravy", "sideDish": "Dal Tadka", "breadOrRice": "Butter Roti (3 pcs) & Steamed Rice", "accompaniment": "Raita"},
+      {"day": "Wednesday", "mainDish": "Egg Masala", "sideDish": "Tomato Charu", "breadOrRice": "Phulka (3 pcs) & Bagara Rice", "accompaniment": "Cucumber Salad"},
+      {"day": "Thursday", "mainDish": "Veg Bagara Baingan", "sideDish": "Khatti Dal", "breadOrRice": "Roti (3 pcs) & Steamed Rice", "accompaniment": "Papad"},
+      {"day": "Friday", "mainDish": "Chicken Dum Biryani", "sideDish": "Mirchi Ka Salan", "breadOrRice": "Biryani Rice", "accompaniment": "Double Ka Meetha"},
+      {"day": "Saturday", "mainDish": "Tala Hua Gosht", "sideDish": "Khatti Dal", "breadOrRice": "Rumali Roti (3 pcs) & Bagara Rice", "accompaniment": "Sirka Pyaz"},
+      {"day": "Sunday", "mainDish": "Special Mutton Dum Biryani", "sideDish": "Mirchi Ka Salan", "breadOrRice": "Biryani Rice", "accompaniment": "Qubani Ka Meetha"}
+    ]
+  }
+]

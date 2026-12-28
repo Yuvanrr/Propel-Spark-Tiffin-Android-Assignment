@@ -1,0 +1,34 @@
+# Built application files
+*.apk
+*.aab
+*.ap_
+*.dex
+*.class
+
+# Gradle and build outputs
+.gradle/
+.kotlin/
+/build/
+app/build/
+
+# Local configuration
+/local.properties
+
+# Android Studio / IntelliJ IDEA
+*.iml
+/.idea/
+/captures
+.externalNativeBuild
+.cxx
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Bundled local toolchains
+jdk17_dir/
+gradle_dist/
+
+# Assignment documents (excluded from repository)
+Propel_Spark_Android_Developer_Intern_Assignment.pdf
+Propel_Tiffin_Refined_Autonomous_Build_Prompt.md
