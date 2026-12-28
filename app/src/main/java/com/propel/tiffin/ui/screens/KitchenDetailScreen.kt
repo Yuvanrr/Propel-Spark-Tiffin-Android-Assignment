@@ -151,7 +151,8 @@ fun KitchenDetailScreen(
                             Text(
                                 text = kitchen.name,
                                 style = MaterialTheme.typography.titleLarge,
-                                fontWeight = FontWeight.Bold
+                                fontWeight = FontWeight.Bold,
+                                modifier = Modifier.weight(1f)
                             )
                             FoodTypeBadge(foodType = kitchen.foodType)
                         }

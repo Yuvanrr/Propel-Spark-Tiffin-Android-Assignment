@@ -2,7 +2,9 @@ package com.propel.tiffin.ui.screens
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
@@ -46,8 +48,10 @@ fun PaywallScreen(
     LaunchedEffect(isPaid) {
         if (!isPaid) {
             while (true) {
-                quoteTimeMillis = System.currentTimeMillis()
-                delay(15_000L)
+                val now = System.currentTimeMillis()
+                quoteTimeMillis = now
+                val millisUntilNextMinute = 60_000L - (now % 60_000L)
+                delay(millisUntilNextMinute)
             }
         }
     }
@@ -88,7 +92,9 @@ fun PaywallScreen(
         ) {
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
-                modifier = Modifier.weight(1f)
+                modifier = Modifier
+                    .weight(1f)
+                    .verticalScroll(rememberScrollState())
             ) {
                 Spacer(modifier = Modifier.height(8.dp))
 
